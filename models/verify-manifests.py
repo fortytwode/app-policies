@@ -21,11 +21,20 @@ REPOSITORY = r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}/[A-Za-z0-9][A-Za-z0-9_.-]{0,95}"
 PINNED_SPEECH = "e1ebfc9b1881697d2cb125cb7a55ca039c82086f1604b4f55f612cf177291b3a"
 
 
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON key: {key!r}")
+        result[key] = value
+    return result
+
+
 def read(path):
     payload = path.read_bytes()
     if len(payload) > 16_384:
         raise ValueError(f"{path}: manifest exceeds 16 KiB")
-    return json.loads(payload)
+    return json.loads(payload, object_pairs_hook=unique_object)
 
 
 def require(condition, reason):
